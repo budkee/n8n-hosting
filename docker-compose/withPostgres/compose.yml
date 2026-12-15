@@ -19,6 +19,24 @@ services:
       timeout: 5s
       retries: 10
 
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: n8n_pgadmin
+    restart: unless-stopped
+
+    environment:
+      - PGADMIN_DEFAULT_EMAIL
+      - PGADMIN_DEFAULT_PASSWORD
+
+    ports:
+      - "127.0.0.1:5050:80"
+
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+    depends_on:
+      - postgres
+  
   n8n:
     container_name: n8n_engine
     image: docker.n8n.io/n8nio/n8n
@@ -40,9 +58,17 @@ services:
       - tailscale-nginx
     volumes:
       - n8n_storage:/home/node/.n8n
+      - /Users/kaebudke/Desenvolvimento/projects/llm/primogenito_llm/knowledge-base:/home/node/.n8n-files/data/knowledge-base
     depends_on:
       postgres:
         condition: service_healthy
+
+  image-optimizer:
+    build:
+      context: ./image-optimizer
+      dockerfile: Dockerfile
+    container_name: n8n_image_optimizer
+    restart: unless-stopped
 
   tailscale-nginx:
     container_name: n8n_tailscale
@@ -81,3 +107,4 @@ services:
 volumes:
   db_storage:
   n8n_storage:
+  pgadmin_data:
